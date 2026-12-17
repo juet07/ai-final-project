@@ -103,6 +103,36 @@ def 분석하고_출력하기(남김, 설정):
     else:
         print("전체 평균: 분석할 행이 없습니다")
 
+    return 결과
+
+
+def 종목_검색(결과, 단위):
+    """운동 종목을 검색해 집계 결과를 출력한다."""
+    while True:
+        종목 = input("검색할 운동 종목을 입력하세요 (종료: 엔터): ").strip()
+        if 종목 == "":
+            return
+
+        if 종목 not in 결과:
+            print("해당 종목의 기록이 없습니다.")
+        else:
+            합계, 건수, 최댓값 = 결과[종목]
+            print("운동시간 합계: %d %s" % (합계, 단위))
+            print("건수: %d건" % 건수)
+            print("최댓값: %d %s" % (최댓값, 단위))
+
+
+def 내보내기(결과):
+    """종목별 집계 결과를 결과.csv 파일로 저장한다."""
+    with open("결과.csv", "w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["종목", "운동시간 합계(분)", "건수", "최댓값(분)"])
+        for 종목 in sorted(결과, key=lambda 이름: -결과[이름][0]):
+            합계, 건수, 최댓값 = 결과[종목]
+            writer.writerow([종목, 합계, 건수, 최댓값])
+
+    print("결과.csv 파일로 저장했습니다.")
+
 
 def main():
     설정 = config.설정()
@@ -117,7 +147,9 @@ def main():
         sum(버림.values()),
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
-    분석하고_출력하기(남김, 설정)
+    결과 = 분석하고_출력하기(남김, 설정)
+    내보내기(결과)
+    종목_검색(결과, 설정["단위"])
 
 
 if __name__ == "__main__":
